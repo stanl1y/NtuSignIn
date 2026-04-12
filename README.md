@@ -8,26 +8,30 @@
 | **Python (requests)** | `ntu_sign.py` | 輕量，需手動更新 cookie |
 | **Playwright** | `ntu_sign_playwright.py` | **推薦！** 自動登入 SSO，免手動管 cookie |
 
+## 新機器完整安裝
+
+```bash
+git clone git@github.com:stanl1y/NtuSignIn.git
+cd NtuSignIn
+conda create -n ntu_signin python=3.12 -y
+conda activate ntu_signin
+pip install -r requirements.txt
+playwright install chromium
+playwright install-deps chromium   # Ubuntu system libs
+cp .env.example .env && nano .env  # fill in credentials
+crontab crontab.txt                # restore cron schedule
+```
+
 ## 快速開始（Playwright 版）
 
 ```bash
-# 1. 安裝
-conda activate ntu_signin
-pip install playwright python-dotenv
-playwright install chromium
-
-# 2. 設定帳密（用 .env 檔案，推薦）
-cd ~/project/ntu_signin
-cp .env.example .env
-nano .env   # 填入你的計中帳號和密碼
-
-# 3. 簽到
+# 1. 簽到
 python ntu_sign_playwright.py signin
 
-# 4. 簽退（含非處理公務確認）
+# 2. 簽退（含非處理公務確認）
 python ntu_sign_playwright.py signout
 
-# 5. 查詢狀態
+# 3. 查詢狀態
 python ntu_sign_playwright.py status
 ```
 
