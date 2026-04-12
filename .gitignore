@@ -1,0 +1,6 @@
+.env
+.ntu_auth_state/
+__pycache__/
+*.pyc
+*.log
+ntu-sign.log

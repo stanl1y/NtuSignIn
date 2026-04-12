@@ -1,0 +1,18 @@
+# NTU Sign-in/out Cron Jobs
+# ===========================
+# Restore on new machine:
+#   1. Edit paths below to match your setup
+#   2. Run: crontab crontab.txt
+#
+# Current setup assumes:
+#   - Project at ~/project/ntu_signin
+#   - Conda env at ~/miniconda3/envs/ntu_signin
+#   - Log output to ~/ntu-sign.log
+
+# m h  dom mon dow   command
+
+# Mon-Fri 08:00 auto sign-in (skips dates listed in skip_dates.txt)
+0 8 * * 1-5 grep -qx "$(date +\%Y-\%m-\%d)" ~/project/ntu_signin/skip_dates.txt 2>/dev/null || (cd ~/project/ntu_signin && ~/miniconda3/envs/ntu_signin/bin/python ntu_sign_playwright.py signin >> ~/ntu-sign.log 2>&1)
+
+# Mon-Fri 17:00 auto sign-out (skips dates listed in skip_dates.txt)
+0 17 * * 1-5 grep -qx "$(date +\%Y-\%m-\%d)" ~/project/ntu_signin/skip_dates.txt 2>/dev/null || (cd ~/project/ntu_signin && ~/miniconda3/envs/ntu_signin/bin/python ntu_sign_playwright.py signout >> ~/ntu-sign.log 2>&1)
