@@ -205,6 +205,15 @@ def api_call_via_page(page, data: dict, description: str):
     這樣不需要手動管理 cookie，瀏覽器自動帶。
     """
     # 用 page.evaluate 執行 jQuery AJAX（頁面已載入 jQuery）
+    # 確保 jQuery 已載入
+    try:
+        page.wait_for_function("() => typeof $ !== 'undefined'", timeout=5000)
+    except PlaywrightTimeout:
+        print(f"  [Warning] jQuery 未載入，嘗試重新導航...")
+        page.goto(SSI_URL, wait_until="domcontentloaded", timeout=30000)
+        page.wait_for_load_state("networkidle", timeout=10000)
+        page.wait_for_function("() => typeof $ !== 'undefined'", timeout=5000)
+
     js_code = """
     async (data) => {
         return new Promise((resolve, reject) => {
@@ -392,6 +401,11 @@ def main():
                 print("\n登入失敗。")
                 browser.close()
                 sys.exit(1)
+            # SSO 登入後可能停在中繼頁面，重新導航到簽到退頁面
+            if "type=login" in page.url or "sess=" in page.url:
+                print("[Browser] 重新導航至簽到退頁面...")
+                page.goto(SSI_URL, wait_until="domcontentloaded", timeout=30000)
+                page.wait_for_load_state("networkidle", timeout=10000)
 
         # 保存登入狀態
         if use_state:
